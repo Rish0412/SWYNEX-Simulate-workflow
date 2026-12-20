@@ -1,0 +1,164 @@
+Warehouse workflow | synthetic practice data
+
+[T01] Normal input
+Working batch. See schedule.csv for the final completion of JOB-0018.
+Expected  COMPLETE, 24 jobs, minute 69
+Observed  COMPLETE, 24 jobs, minute 69
+PASS
+
+[T02] Missing or empty input
+Synthetic case. Headers only.
+Final transition: {'minute': 0, 'unit': 'Controller', 'before': 'CHECKING', 'event': 'REJECT', 'after': 'SAFE_STOP', 'job_id': '', 'detail': 'empty input'}
+Expected  SAFE_STOP, empty input, 0 starts, 5 locks
+Observed  SAFE_STOP, empty input, 0 starts, 5 locks
+PASS
+
+[T03] Constraint violation
+Synthetic case. The last job has zero processing time. Reject even the valid prefix.
+Final transition: {'minute': 0, 'unit': 'Controller', 'before': 'CHECKING', 'event': 'REJECT', 'after': 'SAFE_STOP', 'job_id': '', 'detail': 'row 25 invalid process_min'}
+Expected  SAFE_STOP, row 25 invalid process_min, 0 starts, 5 locks
+Observed  SAFE_STOP, row 25 invalid process_min, 0 starts, 5 locks
+PASS
+
+[T04] Missing file
+Synthetic case. Use an absent path.
+Final transition: {'minute': 0, 'unit': 'Controller', 'before': 'CHECKING', 'event': 'REJECT', 'after': 'SAFE_STOP', 'job_id': '', 'detail': 'missing input'}
+Expected  SAFE_STOP, missing input, 0 starts, 5 locks
+Observed  SAFE_STOP, missing input, 0 starts, 5 locks
+PASS
+
+[T05] Blank priority
+Synthetic case. Remove priority from the first job.
+Final transition: {'minute': 0, 'unit': 'Controller', 'before': 'CHECKING', 'event': 'REJECT', 'after': 'SAFE_STOP', 'job_id': '', 'detail': 'row 2 missing priority'}
+Expected  SAFE_STOP, row 2 missing priority, 0 starts, 5 locks
+Observed  SAFE_STOP, row 2 missing priority, 0 starts, 5 locks
+PASS
+
+[T06] Duplicate ID
+Synthetic case. Repeat the first record.
+Final transition: {'minute': 0, 'unit': 'Controller', 'before': 'CHECKING', 'event': 'REJECT', 'after': 'SAFE_STOP', 'job_id': '', 'detail': 'row 3 duplicate job_id'}
+Expected  SAFE_STOP, row 3 duplicate job_id, 0 starts, 5 locks
+Observed  SAFE_STOP, row 3 duplicate job_id, 0 starts, 5 locks
+PASS
+
+[T07] Unlisted station
+Synthetic case. Use Station 6.
+Final transition: {'minute': 0, 'unit': 'Controller', 'before': 'CHECKING', 'event': 'REJECT', 'after': 'SAFE_STOP', 'job_id': '', 'detail': 'row 2 invalid station'}
+Expected  SAFE_STOP, row 2 invalid station, 0 starts, 5 locks
+Observed  SAFE_STOP, row 2 invalid station, 0 starts, 5 locks
+PASS
+
+[T08] Negative arrival
+Synthetic case. First arrival at -1.
+Final transition: {'minute': 0, 'unit': 'Controller', 'before': 'CHECKING', 'event': 'REJECT', 'after': 'SAFE_STOP', 'job_id': '', 'detail': 'row 2 invalid arrival_min'}
+Expected  SAFE_STOP, row 2 invalid arrival_min, 0 starts, 5 locks
+Observed  SAFE_STOP, row 2 invalid arrival_min, 0 starts, 5 locks
+PASS
+
+[T09] Task 2 regression
+Compare every schedule field and every controller transition with baseline/.
+Expected  match
+Observed  match
+PASS
+
+[T10] Input agreement
+Verify the working copy byte for byte and compare typed records with the JSON.
+Expected  True
+Observed  True
+PASS
+
+[T11] Lifecycle
+Group events.csv by identifier, preserving the recorded order.
+Expected  24 jobs, 72 events, 0 ordering errors
+Observed  24 jobs, 72 events, 0 ordering errors
+PASS
+
+[T12] Capacity and order / priority
+Recheck each station at every minute against its schedule, including simultaneous arrivals.
+Expected  no conflicts
+Observed  no conflicts
+PASS
+
+[T13] Capacity and order / fifo
+Recheck each station at every minute against its schedule, including simultaneous arrivals.
+Expected  no conflicts
+Observed  no conflicts
+PASS
+
+[T14] Queue accounting
+Integrate post-dispatch queue lengths over elapsed time for priority and FIFO.
+Expected  33 and 32 job-minutes
+Observed  33 and 32 job-minutes
+PASS
+
+[T15] Station 2 queue at 44
+{'minute': 44, 'station': 'Station 2', 'state': 'BUSY', 'active_job': 'JOB-0002', 'waiting': 2, 'queue': 'JOB-0012 JOB-0007', 'completed': 2}
+Expected  JOB-0012 JOB-0007
+Observed  JOB-0012 JOB-0007
+PASS
+
+[T16] Policy change
+Compare changed start times as priority/FIFO in minutes.
+Expected  JOB-0007 53/46, JOB-0012 46/52
+Observed  JOB-0007 53/46, JOB-0012 46/52
+PASS
+
+[T17] Priority metrics
+Busy minutes, wait minutes, delayed jobs, longest wait, peak queue and percent utilization.
+Expected  135, 33, 7, 9, 2, 39.13
+Observed  135, 33, 7, 9, 2, 39.13
+PASS
+
+[T18] FIFO metrics
+Final minute, sum of waits and maximum wait for the FIFO comparison.
+Expected  69, 32, 8
+Observed  69, 32, 8
+PASS
+
+[T19] Simultaneous release and arrival
+Synthetic jobs. @ denotes start minute.
+[
+  {
+    "job_id": "Z",
+    "station": "Station 1",
+    "arrival_min": 0,
+    "process_min": 4,
+    "priority": "low"
+  },
+  {
+    "job_id": "D",
+    "station": "Station 1",
+    "arrival_min": 1,
+    "process_min": 1,
+    "priority": "medium"
+  },
+  {
+    "job_id": "B",
+    "station": "Station 1",
+    "arrival_min": 4,
+    "process_min": 1,
+    "priority": "high"
+  },
+  {
+    "job_id": "A",
+    "station": "Station 1",
+    "arrival_min": 4,
+    "process_min": 1,
+    "priority": "high"
+  }
+]
+Expected  Z@0 A@4 B@5 D@6
+Observed  Z@0 A@4 B@5 D@6
+PASS
+
+[T20] Task 2 stop behavior
+Synthetic stop request at minute 45. Interrupted work: {'Station 2': ('JOB-0002', 1), 'Station 4': ('JOB-0014', 1)}
+Expected  SAFE_STOP at 45 min, 14 complete, 2 interrupted, 2 queued, 6 pending
+Observed  SAFE_STOP at 45 min, 14 complete, 2 interrupted, 2 queued, 6 pending
+PASS
+
+[T21] Row order independence
+Reverse the practice rows. Both policies must preserve their original schedules.
+Expected  True
+Observed  True
+PASS

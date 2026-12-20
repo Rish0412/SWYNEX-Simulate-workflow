@@ -1,0 +1,13 @@
+policy,station,jobs,busy_min,utilization_pct,jobs_waited,total_wait_min,mean_wait_min,max_wait_min,peak_waiting,last_finish_min
+priority,Station 1,5,30,43.48,1,3,0.6,3,1,61
+priority,Station 2,5,28,40.58,2,11,2.2,9,2,59
+priority,Station 3,5,26,37.68,1,3,0.6,3,1,69
+priority,Station 4,5,26,37.68,2,10,2.0,6,1,67
+priority,Station 5,4,25,36.23,1,6,1.5,6,1,59
+priority,All stations,24,135,39.13,7,33,1.375,9,2,69
+fifo,Station 1,5,30,43.48,1,3,0.6,3,1,61
+fifo,Station 2,5,28,40.58,2,10,2.0,8,2,59
+fifo,Station 3,5,26,37.68,1,3,0.6,3,1,69
+fifo,Station 4,5,26,37.68,2,10,2.0,6,1,67
+fifo,Station 5,4,25,36.23,1,6,1.5,6,1,59
+fifo,All stations,24,135,39.13,7,32,1.333,8,2,69
